@@ -1,0 +1,15 @@
+digraph ER {
+ graph [rankdir=LR,bgcolor="#ffffff",pad=.35,nodesep=.55,ranksep=1.2,label="Vehicle Service Centre | Entity Relationship Diagram",labelloc=t,fontsize=22,fontname="DejaVu Sans"];
+ node [shape=plain,fontname="DejaVu Sans"];
+ edge [fontname="DejaVu Sans",fontsize=12,color="#52766c",penwidth=1.7,arrowhead=none,arrowtail=none,dir=both];
+ Customer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#76a993"><TR><TD BGCOLOR="#1e6653"><FONT COLOR="white"><B>CUSTOMER</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> customerId</TD></TR><TR><TD ALIGN="LEFT"><B>UQ</B> customerCode</TD></TR><TR><TD ALIGN="LEFT">fullName, phone</TD></TR><TR><TD ALIGN="LEFT">email, address</TD></TR></TABLE>>];
+ Vehicle [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#76a993"><TR><TD BGCOLOR="#1e6653"><FONT COLOR="white"><B>VEHICLE</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> vehicleId</TD></TR><TR><TD ALIGN="LEFT"><B>UQ</B> registrationNumber</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> customerId</TD></TR><TR><TD ALIGN="LEFT">make, model, year</TD></TR><TR><TD ALIGN="LEFT">fuelType, odometerReading</TD></TR></TABLE>>];
+ Booking [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#76a993"><TR><TD BGCOLOR="#1e6653"><FONT COLOR="white"><B>SERVICE BOOKING</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> bookingId</TD></TR><TR><TD ALIGN="LEFT"><B>UQ</B> bookingNumber</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> vehicleId</TD></TR><TR><TD ALIGN="LEFT">bookingDate, preferredDate</TD></TR><TR><TD ALIGN="LEFT">complaint, bookingStatus</TD></TR></TABLE>>];
+ Job [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#76a993"><TR><TD BGCOLOR="#1e6653"><FONT COLOR="white"><B>JOB CARD</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> jobCardId</TD></TR><TR><TD ALIGN="LEFT"><B>UQ</B> jobCardNumber</TD></TR><TR><TD ALIGN="LEFT"><B>FK, UQ</B> bookingId</TD></TR><TR><TD ALIGN="LEFT"><B>FK, nullable</B> technicianId</TD></TR><TR><TD ALIGN="LEFT">openedDate, promisedDate</TD></TR><TR><TD ALIGN="LEFT">labourEstimate, jobStatus</TD></TR><TR><TD ALIGN="LEFT">completionNotes, taskDetails (JSON text)</TD></TR></TABLE>>];
+ Technician [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="8" COLOR="#76a993"><TR><TD BGCOLOR="#1e6653"><FONT COLOR="white"><B>TECHNICIAN</B></FONT></TD></TR><TR><TD ALIGN="LEFT"><B>PK</B> technicianId</TD></TR><TR><TD ALIGN="LEFT"><B>UQ</B> technicianCode</TD></TR><TR><TD ALIGN="LEFT">fullName, skillArea</TD></TR><TR><TD ALIGN="LEFT">phone, availabilityStatus</TD></TR></TABLE>>];
+ Customer -> Vehicle [taillabel="1",headlabel="0..*",label="owns",labeldistance=1.8];
+ Vehicle -> Booking [taillabel="1",headlabel="0..*",label="has",labeldistance=1.8];
+ Booking -> Job [taillabel="1",headlabel="0..1",label="generates",labeldistance=1.8];
+ Technician -> Job [taillabel="0..1",headlabel="0..*",label="assigned to",labeldistance=1.8];
+ {rank=same; Booking; Technician}
+}

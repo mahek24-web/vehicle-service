@@ -1,0 +1,710 @@
+{
+  "info": {
+    "name": "Vehicle Service Centre \u2014 CRUD & workflow tests",
+    "description": "Run in order against an initialized MySQL and running Spring Boot backend. Each run creates unique fictional demo data. Completed records intentionally remain for report evidence.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "today",
+      "value": ""
+    },
+    {
+      "key": "promised",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "vehicleId",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "technicianId",
+      "value": ""
+    },
+    {
+      "key": "jobCardId",
+      "value": ""
+    },
+    {
+      "key": "tempId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 | Create customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerCode\": \"CUS-{{run}}\",\n  \"fullName\": \"Demo Customer\",\n  \"phone\": \"9000000101\",\n  \"email\": \"demo@example.test\",\n  \"address\": \"Demo address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"run\",String(Date.now()));",
+              "const now = new Date(); pm.collectionVariables.set(\"today\",now.toISOString().slice(0,10));",
+              "now.setDate(now.getDate()+2); pm.collectionVariables.set(\"promised\",now.toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"customerId\", pm.response.json().customerId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 | Read customer",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/customers/{{customerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Correct customer\",()=>pm.expect(pm.response.json().fullName).to.eql(\"Demo Customer\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 | Update customer",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/customers/{{customerId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerCode\": \"CUS-{{run}}\",\n  \"fullName\": \"Updated Demo Customer\",\n  \"phone\": \"9000000101\",\n  \"email\": \"demo@example.test\",\n  \"address\": \"Demo address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Name updated\",()=>pm.expect(pm.response.json().fullName).to.eql(\"Updated Demo Customer\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 | Verify persisted update",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/customers/{{customerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Name persisted\",()=>pm.expect(pm.response.json().fullName).to.eql(\"Updated Demo Customer\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 | Register vehicle",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/vehicles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registrationNumber\": \"KA{{run}}\",\n  \"make\": \"Demo Make\",\n  \"model\": \"Demo Model\",\n  \"year\": 2024,\n  \"fuelType\": \"PETROL\",\n  \"customerId\": {{customerId}},\n  \"odometerReading\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"vehicleId\", pm.response.json().vehicleId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 | Reject duplicate registration",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/vehicles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"registrationNumber\": \"KA{{run}}\",\n  \"make\": \"Demo Make\",\n  \"model\": \"Demo Model\",\n  \"year\": 2024,\n  \"fuelType\": \"PETROL\",\n  \"customerId\": {{customerId}},\n  \"odometerReading\": 15000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 | Create booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/service-bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingNumber\": \"BK-{{run}}\",\n  \"vehicleId\": {{vehicleId}},\n  \"bookingDate\": \"{{today}}\",\n  \"preferredDate\": \"{{today}}\",\n  \"complaint\": \"Brake inspection\",\n  \"bookingStatus\": \"BOOKED\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"bookingId\", pm.response.json().bookingId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 | Register technician",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/technicians",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"technicianCode\": \"TECH-{{run}}\",\n  \"fullName\": \"Demo Technician\",\n  \"skillArea\": \"Brakes\",\n  \"phone\": \"9000000102\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"technicianId\", pm.response.json().technicianId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 | Reject negative estimate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/job-cards",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobCardNumber\": \"JC-{{run}}\",\n  \"bookingId\": {{bookingId}},\n  \"technicianId\": {{technicianId}},\n  \"openedDate\": \"{{today}}\",\n  \"promisedDate\": \"{{promised}}\",\n  \"labourEstimate\": -100,\n  \"jobStatus\": \"OPEN\",\n  \"completionNotes\": null,\n  \"tasks\": [\n    {\n      \"description\": \"Brake inspection\",\n      \"labourCharge\": 700,\n      \"completed\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 | Create and allocate job card",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/job-cards",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobCardNumber\": \"JC-{{run}}\",\n  \"bookingId\": {{bookingId}},\n  \"technicianId\": {{technicianId}},\n  \"openedDate\": \"{{today}}\",\n  \"promisedDate\": \"{{promised}}\",\n  \"labourEstimate\": 700,\n  \"jobStatus\": \"OPEN\",\n  \"completionNotes\": null,\n  \"tasks\": [\n    {\n      \"description\": \"Brake inspection\",\n      \"labourCharge\": 700,\n      \"completed\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"jobCardId\", pm.response.json().jobCardId);",
+              "pm.test(\"Estimate derived\",()=>pm.expect(pm.response.json().labourEstimate).to.eql(700));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 | Reject second job for same booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/job-cards",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobCardNumber\": \"SECOND-{{run}}\",\n  \"bookingId\": {{bookingId}},\n  \"technicianId\": {{technicianId}},\n  \"openedDate\": \"{{today}}\",\n  \"promisedDate\": \"{{promised}}\",\n  \"labourEstimate\": 700,\n  \"jobStatus\": \"OPEN\",\n  \"completionNotes\": null,\n  \"tasks\": [\n    {\n      \"description\": \"Brake inspection\",\n      \"labourCharge\": 700,\n      \"completed\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 | Read job card",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/job-cards/{{jobCardId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Open job\",()=>pm.expect(pm.response.json().jobStatus).to.eql(\"OPEN\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 | Reject Open to Completed skip",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/job-cards/{{jobCardId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobCardNumber\": \"JC-{{run}}\",\n  \"bookingId\": {{bookingId}},\n  \"technicianId\": {{technicianId}},\n  \"openedDate\": \"{{today}}\",\n  \"promisedDate\": \"{{promised}}\",\n  \"labourEstimate\": 700,\n  \"jobStatus\": \"COMPLETED\",\n  \"completionNotes\": \"Inspection finished.\",\n  \"tasks\": [\n    {\n      \"description\": \"Brake inspection\",\n      \"labourCharge\": 700,\n      \"completed\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 | Start work",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/job-cards/{{jobCardId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobCardNumber\": \"JC-{{run}}\",\n  \"bookingId\": {{bookingId}},\n  \"technicianId\": {{technicianId}},\n  \"openedDate\": \"{{today}}\",\n  \"promisedDate\": \"{{promised}}\",\n  \"labourEstimate\": 700,\n  \"jobStatus\": \"IN_PROGRESS\",\n  \"completionNotes\": null,\n  \"tasks\": [\n    {\n      \"description\": \"Brake inspection\",\n      \"labourCharge\": 700,\n      \"completed\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 | Complete work",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/job-cards/{{jobCardId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jobCardNumber\": \"JC-{{run}}\",\n  \"bookingId\": {{bookingId}},\n  \"technicianId\": {{technicianId}},\n  \"openedDate\": \"{{today}}\",\n  \"promisedDate\": \"{{promised}}\",\n  \"labourEstimate\": 700,\n  \"jobStatus\": \"COMPLETED\",\n  \"completionNotes\": \"Inspection finished.\",\n  \"tasks\": [\n    {\n      \"description\": \"Brake inspection\",\n      \"labourCharge\": 700,\n      \"completed\": true\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Completed\",()=>pm.expect(pm.response.json().jobStatus).to.eql(\"COMPLETED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 | Verify completed jobs report",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/dashboard/completed-jobs"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Job appears in report\",()=>pm.expect(pm.response.json().some(j=>j.jobCardId===Number(pm.collectionVariables.get(\"jobCardId\")))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 | Reject delete completed job",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/job-cards/{{jobCardId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 | Verify booking conversion",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/service-bookings/{{bookingId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Booking converted\",()=>pm.expect(pm.response.json().bookingStatus).to.eql(\"JOB_CREATED\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 | Reject missing customer name",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerCode\": \"INVALID-{{run}}\",\n  \"fullName\": \"\",\n  \"phone\": \"9000000101\",\n  \"email\": \"demo@example.test\",\n  \"address\": \"Demo address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 | Create unreferenced customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerCode\": \"TEMP-{{run}}\",\n  \"fullName\": \"Demo Customer\",\n  \"phone\": \"9000000101\",\n  \"email\": \"demo@example.test\",\n  \"address\": \"Demo address\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if(pm.response.code===201)pm.collectionVariables.set(\"tempId\",pm.response.json().customerId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 | Delete unreferenced customer",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/customers/{{tempId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 | Verify deleted customer absent",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/customers/{{tempId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 | Read dashboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Status summaries present\",()=>pm.expect(pm.response.json().statusCounts).to.have.property(\"COMPLETED\"));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
